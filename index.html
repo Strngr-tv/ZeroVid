@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Lost media</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #findBtn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background-color: #cc0000;
+            color: #ffffff;
+            border: none;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 21px;
+            font-weight: 500;
+            line-height: 1.3;
+            letter-spacing: 0.01em;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #findBtn:hover {
+            background-color: #b30000;
+        }
+
+        #findBtn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+    <button id="findBtn" type="button">Find lost media</button>
+
+    <script>
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pad(num, size) {
+            let s = String(num);
+            while (s.length < size) s = "0" + s;
+            return s;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getRandomEarlyCutoff() {
+            const start = new Date(2006, 5, 1).getTime(); // June 1, 2006
+            const end = new Date(2012, 11, 31).getTime(); // Dec 31, 2012
+            const d = new Date(randInt(start, end));
+            const yyyy = d.getFullYear();
+            const mm = pad(d.getMonth() + 1, 2);
+            const dd = pad(d.getDate(), 2);
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        const filenameGenerators = [
+            () => `MVI_${pad(randInt(1, 9999), 4)}`,
+            () => `MVI_${pad(randInt(1, 9999), 4)}.AVI`,
+            () => `MOV0${pad(randInt(1, 9999), 4)}`,
+            () => `DSCF${pad(randInt(1, 9999), 4)}`,
+            () => `DSCN${pad(randInt(1, 9999), 4)}`,
+            () => `SANY${pad(randInt(1, 9999), 4)}`,
+            () => `CLIP${pad(randInt(1, 9999), 4)}`,
+            () => `VIDEO00${pad(randInt(1, 99), 2)}.3GP`,
+            () => `VTS_01_${randInt(1, 9)}.VOB`,
+            () => `100_${pad(randInt(1, 9999), 4)}`
+        ];
+
+        document.getElementById('findBtn').addEventListener('click', function () {
+            const filename = pick(filenameGenerators)();
+            const cutoffDate = getRandomEarlyCutoff();
+            const query = `"${filename}" before:${cutoffDate}`;
+            const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    </script>
+</body>
+</html>
